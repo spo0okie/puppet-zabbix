@@ -108,12 +108,12 @@ rm -rf /etc/zabbix/zabbix_agentd.conf /etc/zabbix/zabbix_agentd.d
 Для **XenServer 6**, **CentOS 5**, **CentOS 6** и **CentOS 7** модуль игнорирует `agent_variant => 'agent2'` и всегда ставит classic-агент:
 
 - **XenServer 6 / CentOS 5** — пакета `zabbix-agent2` физически не существует, и древний classic-агент не понимает `AllowKey`/TLS, поэтому для них также сохраняются старые директивы конфига (`EnableRemoteCommands`) и принудительно отключается TLS (`pskIdentity` игнорируется).
-- **CentOS 6** — пакет ставится из локального зеркала (`repos::zabbix` указывает на `repo.azimuth.holding.local/Zabbix/rhel6`), в котором наличие `zabbix-agent2` не гарантировано (EL6 EOL, agent2 для EL6 был только в Zabbix 4.4–5.0). Чтобы не ронять каталог на этапе `package install`, для EL6 форсится classic. На уровне конфига EL6 уже современный: TLS и `AllowKey` работают.
+- **CentOS 6** — пакет ставится из локального зеркала (`repos::zabbix` указывает на `repo.domain.local/Zabbix/rhel6`), в котором наличие `zabbix-agent2` не гарантировано (EL6 EOL, agent2 для EL6 был только в Zabbix 4.4–5.0). Чтобы не ронять каталог на этапе `package install`, для EL6 форсится classic. На уровне конфига EL6 уже современный: TLS и `AllowKey` работают.
 - **CentOS 7** — пакет `zabbix-agent2` ставится, но поставляет только systemd-unit (без SysV-скрипта). Auto-detect Puppet в нашей среде на EL7 не выбирает systemd-провайдер, и сервис не стартует с ошибкой `Services must specify a start command or a binary`. Явный `provider => 'systemd'` на этой версии Puppet рапортует `Provider systemd is not functional on this host`. До решения вопроса с провайдером EL7 исключён из поддержки agent2.
 
 ### Зависимость от `repos::zabbix` и локальных зеркал
 
-Модуль `repos::zabbix` для **CentOS/RHEL 5/6/7** подключает локальное зеркало `repo.azimuth.holding.local/Zabbix/rhel{5,6,7}`. Для остальных целевых ОС используются официальные репозитории Zabbix, в которых `zabbix-agent2` гарантированно присутствует — код `repos::zabbix` править не нужно.
+Модуль `repos::zabbix` для **CentOS/RHEL 5/6/7** подключает локальное зеркало `repo.domain.local/Zabbix/rhel{5,6,7}`. Для остальных целевых ОС используются официальные репозитории Zabbix, в которых `zabbix-agent2` гарантированно присутствует — код `repos::zabbix` править не нужно.
 
 ### 5. Hostname в конфиге
 

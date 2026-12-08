@@ -34,7 +34,10 @@ class zabbix::config (
     ensure => directory,
     mode   => '0755',
   }
-  file { '/etc/zabbix/key':
+  -> file { $confpath:
+    ensure => file,
+  }
+  -> file { '/etc/zabbix/key':
     ensure => directory,
     mode   => '0755',
   }
@@ -114,5 +117,7 @@ class zabbix::config (
     }
   }
 
-  inifile::create_ini_settings (''=> $base_config + $remote_cmd_conf + $psk_conf + $include_conf, $config_defaults)
+  #inifile::create_ini_settings (''=> $base_config + $remote_cmd_conf + $psk_conf + $include_conf, $config_defaults)
+  create_ini_settings (''=> $base_config + $remote_cmd_conf + $psk_conf + $include_conf, $config_defaults)
+
 }
