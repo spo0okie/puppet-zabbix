@@ -14,14 +14,12 @@ class zabbix (
   $os_name = $facts['os']['name']
   $os_release_major = $facts['os']['release']['major']
 
-  # zabbix-agent2 недоступен / не гарантирован на старых ОС:
-  # - XenServer 6, CentOS 5 — пакета zabbix-agent2 не существует.
-  # - CentOS 6 — agent2 для EL6 может отсутствовать в локальном зеркале.
-  # - CentOS 7 — пакет zabbix-agent2 ставится, но без SysV-скрипта,
-  #   и systemd-провайдер Puppet на EL7 в нашей среде не функционален —
-  #   сервис не стартует. Пока проще исключить EL7 из поддержки agent2.
-  # На этих ОС принудительный фолбэк на классический агент.
-  $legacy_os = ($os_name == 'XenServer' and $os_release_major == '6') or ($os_name == 'CentOS' and $os_release_major in ['5'])
+  # До указанного выпуска включительно выбираем классический агент.
+  $legacy_os = (
+    ($os_name == 'XenServer' and versioncmp($os_release_major, '6') <= 0) or
+    ($os_name == 'CentOS' and versioncmp($os_release_major, '5') <= 0) or
+    ($os_name == 'Ubuntu' and versioncmp($os_release_major, '16.04') <= 0)
+  )
   $effective_variant = $legacy_os ? { true => 'classic', default => $agent_variant }
 
   if $effective_variant == 'agent2' {
