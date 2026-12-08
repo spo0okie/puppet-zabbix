@@ -47,7 +47,9 @@ class zabbix (
   }
 
   package { $packagename:
-    ensure => $ver,
+    ensure  => $ver,
+    # Устанавливаем выбранный пакет после настройки репозитория.
+    require => Class['repos::zabbix'],
   }
   -> file { '/var/log/zabbix/':
     ensure => directory,
